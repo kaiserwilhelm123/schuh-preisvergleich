@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Schuh Preisvergleich</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f4f4;
+}
+
+h1 {
+    text-align: center;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+input, select {
+    padding: 8px;
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.price {
+    font-size: 18px;
+    font-weight: bold;
+    color: green;
+}
+</style>
+</head>
+<body>
+
+<h1>👟 Schuh Preisvergleich</h1>
+
+<div class="controls">
+    <input type="text" id="search" placeholder="Suche nach Schuh...">
+    <select id="brandFilter">
+        <option value="">Alle Marken</option>
+        <option value="Nike">Nike</option>
+        <option value="Adidas">Adidas</option>
+        <option value="Puma">Puma</option>
+    </select>
+    <select id="sort">
+        <option value="">Sortieren</option>
+        <option value="asc">Preis aufsteigend</option>
+        <option value="desc">Preis absteigend</option>
+    </select>
+</div>
+
+<div class="grid" id="productGrid"></div>
+
+<script>
+const products = [
+    { name: "Air Max 270", brand: "Nike", price: 129 },
+    { name: "Ultraboost 22", brand: "Adidas", price: 149 },
+    { name: "RS-X", brand: "Puma", price: 99 },
+    { name: "Air Force 1", brand: "Nike", price: 119 },
+    { name: "Stan Smith", brand: "Adidas", price: 89 },
+    { name: "Suede Classic", brand: "Puma", price: 79 }
+];
+
+const grid = document.getElementById("productGrid");
+const searchInput = document.getElementById("search");
+const brandFilter = document.getElementById("brandFilter");
+const sortSelect = document.getElementById("sort");
+
+function renderProducts(items) {
+    grid.innerHTML = "";
+    items.forEach(p => {
+        grid.innerHTML += `
+            <div class="card">
+                <h3>${p.name}</h3>
+                <p>Marke: ${p.brand}</p>
+                <p class="price">${p.price} €</p>
+            </div>
+        `;
+    });
+}
+
+function filterProducts() {
+    let filtered = [...products];
+
+    const searchValue = searchInput.value.toLowerCase();
+    const brandValue = brandFilter.value;
+    const sortValue = sortSelect.value;
+
+    if (searchValue) {
+        filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(searchValue)
+        );
+    }
+
+    if (brandValue) {
+        filtered = filtered.filter(p =>
+            p.brand === brandValue
+        );
+    }
+
+    if (sortValue === "asc") {
+        filtered.sort((a,b) => a.price - b.price);
+    } else if (sortValue === "desc") {
+        filtered.sort((a,b) => b.price - a.price);
+    }
+
+    renderProducts(filtered);
+}
+
+searchInput.addEventListener("input", filterProducts);
+brandFilter.addEventListener("change", filterProducts);
+sortSelect.addEventListener("change", filterProducts);
+
+renderProducts(products);
+</script>
+
+</body>
+</html>
